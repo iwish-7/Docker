@@ -336,13 +336,50 @@ PAGE = """<!doctype html>
       overflow-wrap: anywhere;
     }
 
+    .note-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
     .note-meta {
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
       color: #959589;
       font-size: 10px;
       letter-spacing: .045em;
+    }
+
+    .delete-form { margin: 0; flex: 0 0 auto; }
+
+    .delete-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: #9a6258;
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 650;
+      transition: background .18s ease, border-color .18s ease, color .18s ease;
+    }
+
+    .delete-button:hover {
+      border-color: #ead7d2;
+      background: #fbf1ee;
+      color: #87463d;
+    }
+
+    .delete-button:focus-visible {
+      outline: 3px solid rgba(154, 98, 88, .2);
+      outline-offset: 2px;
     }
 
     .note-dot {
@@ -462,9 +499,22 @@ PAGE = """<!doctype html>
           {% for n in notes %}
             <article class="note-card">
               <p class="note-text">{{ n.text }}</p>
-              <div class="note-meta">
-                <span class="note-dot" aria-hidden="true"></span>
-                <time>{{ n.created_at.strftime('%b %d, %Y · %H:%M') if n.created_at else '' }}</time>
+              <div class="note-card-footer">
+                <div class="note-meta">
+                  <span class="note-dot" aria-hidden="true"></span>
+                  <time>{{ n.created_at.strftime('%b %d, %Y · %H:%M') if n.created_at else '' }}</time>
+                </div>
+                <form
+                  class="delete-form"
+                  method="post"
+                  action="{{ url_for('delete_note', note_id=n.id) }}"
+                  onsubmit="return confirm('Delete this note? This cannot be undone.');"
+                >
+                  <button class="delete-button" type="submit" aria-label="Delete note: {{ n.text }}">
+                    <span aria-hidden="true">×</span>
+                    <span>Delete</span>
+                  </button>
+                </form>
               </div>
             </article>
           {% endfor %}
@@ -478,7 +528,6 @@ PAGE = """<!doctype html>
     </section>
 
     <footer>
-      <span>YOUR NOTES · PERSONAL, BY DESIGN</span>
       <span>Keep it simple.</span>
     </footer>
   </main>
@@ -505,7 +554,7 @@ def index():
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT text, created_at FROM notes ORDER BY id DESC LIMIT 50"
+                "SELECT id, text, created_at FROM notes ORDER BY id DESC LIMIT 50"
             )
             notes = cur.fetchall()
     finally:
@@ -526,6 +575,18 @@ def add():
             conn.commit()
         finally:
             conn.close()
+    return redirect(url_for("index"))
+
+
+@app.route("/delete/<int:note_id>", methods=["POST"])
+def delete_note(note_id):
+    conn = get_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM notes WHERE id = %s", (note_id,))
+        conn.commit()
+    finally:
+        conn.close()
     return redirect(url_for("index"))
 
 
