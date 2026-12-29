@@ -592,8 +592,23 @@ def delete_note(note_id):
 
 @app.route("/health")
 def health():
-    return "ok"
+    conn = None
+    try:
+        conn = get_conn()
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1")
+
+        return "ok", 200
+
+    except Exception:
+        app.logger.exception("Health check failed")
+        return "database unavailable", 503
+
+    finally:
+        if conn:
+            conn.close()
 
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
+
