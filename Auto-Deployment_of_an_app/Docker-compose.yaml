@@ -16,7 +16,7 @@ services:
     restart: unless-stopped
 
   web:
-    image: iwish7/auto-deployment_of_an_app-web:latest
+    image: iwish7/your-notes:${IMAGE_TAG:-latest}
     ports:
       - "5000:5000"
     environment:
