@@ -63,4 +63,10 @@ Both `docker-compose.yml` and `init.sql`-adjacent config live in YAML — a huma
 
 ## Why this matters going forward
 
-The core pattern here — services talking to each other by name, layered image builds, environment-based config — is the same mental model that scales up directly into deploying on OCI later.
+## Why this mattered going forward
+
+This project laid the foundation for my larger **Your Notes** deployment on AWS. The concepts I practised here — multi-container networking, Dockerfile layer caching, environment-based configuration and persistent volumes — became building blocks for running my Flask and MySQL application on an EC2 instance.
+
+My next project took these basics further by adding Nginx, HTTPS, Docker Hub, GitHub Actions and automated deployments. Understanding how containers communicate and manage data locally made it much easier to work with them on a real cloud server.
+
+Going forward, these fundamentals give me a foundation to work with more advanced cloud features and larger container-based deployments.
